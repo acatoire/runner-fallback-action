@@ -81,14 +81,18 @@ async function checkQueueRunner({
     Authorization: `Bearer ${token}`,
   };
 
-  const response = await http.getJson(`https://api.github.com/${apiPath}`, headers);
+  const response = await http.getJson(`https://api.github.com/${apiPath}?per_page=100`, headers);
   if (response.statusCode !== 200) {
     return {
       error: `Failed to get runners. Status code: ${response.statusCode}`,
     };
   }
   const runners = response.result.runners || [];
-  const candidateNames = runners.map((runner) => runner.name);
+  // typical durations come from jobs on runners that carry the primary labels only
+  const candidateNames = runners
+    .filter((runner) => primaryRunnerLabels.every((label) =>
+      (runner.labels || []).some((l) => (typeof l === "string" ? l : l.name) === label)))
+    .map((runner) => runner.name);
 
   let queues;
   try {

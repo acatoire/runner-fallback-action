@@ -246,7 +246,11 @@ describe('checkQueueRunner', () => {
   // red if the typical duration is not read from completed jobs on these runners
   it('max-wait-minutes uses the typical duration from completed jobs', async () => {
     mockGetJson.mockImplementation(routes([
-      ['orgs/o/actions/runners', { statusCode: 200, result: { runners: [runner('mac-a', true), runner('mac-b', false)] } }],
+      ['orgs/o/actions/runners', { statusCode: 200, result: { runners: [
+        runner('mac-a', true),
+        runner('mac-b', false),
+        { name: 'linux-1', status: 'online', busy: false, labels: [{ name: 'self-hosted' }, { name: 'linux-1' }] },
+      ] } }],
       ['runs?status=queued', { statusCode: 200, result: { workflow_runs: [{ id: 1 }] } }],
       ['runs?status=in_progress', { statusCode: 200, result: { workflow_runs: [] } }],
       ['runs?status=completed', { statusCode: 200, result: { workflow_runs: [{ id: 7 }] } }],
@@ -257,6 +261,8 @@ describe('checkQueueRunner', () => {
       ['runs/7/jobs', { statusCode: 200, result: { jobs: [
         { status: 'completed', runner_name: 'mac-a', started_at: '2026-12-09T10:00:00Z', completed_at: '2026-12-09T10:08:00Z' },
         { status: 'completed', runner_name: 'GitHub Actions 3', started_at: '2026-12-09T10:00:00Z', completed_at: '2026-12-09T11:00:00Z' },
+        // red if durations come from any self-hosted runner, not only the candidates
+        { status: 'completed', runner_name: 'linux-1', started_at: '2026-12-09T10:00:00Z', completed_at: '2026-12-09T10:00:30Z' },
       ] } }],
     ]));
 
@@ -271,7 +277,7 @@ describe('checkQueueRunner', () => {
       now: new Date('2026-12-09T12:00:00Z'),
     });
 
-    // typical = 8 min (the GitHub-hosted job is ignored). mac-a: busy outside the watched
+    // typical = 8 min (the GitHub-hosted and linux-1 jobs are ignored; with linux-1 the median is 8 -> 4.25). mac-a: busy outside the watched
     // runs -> default 30 min, over 15. mac-b: 2 queued x 8 = 16, over 15 -> fallback.
     expect(result.usedFallback).toBe(true);
     expect(result.useRunner).toBe('["ubuntu-latest"]');

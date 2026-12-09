@@ -27,9 +27,31 @@ inputs:
     description: 'Use the fallback runner if the action has any type of error, for example missing or non-functional github-token'
     required: false
     default: false
+  max-queue-jobs:
+    description: 'Queue mode: a runner is eligible when at most this many jobs are ahead of the new one (its running job + the queued jobs targeting it). 0 = idle runners only'
+    required: false
+  max-wait-minutes:
+    description: 'Queue mode: a runner is eligible when its expected wait is at most this many minutes (time left on its running job + typical duration of the queued jobs)'
+    required: false
+  tiers:
+    description: 'Queue mode: JSON array of label arrays, in preference order, used to break ties, e.g. [["role-qa"],["role-dev"]]'
+    required: false
+  watch-repos:
+    description: 'Queue mode: comma-separated owner/repo list whose queued jobs are counted. Defaults to the current repository'
+    required: false
+  default-job-minutes:
+    description: 'Queue mode: job duration used when a repository has no recent job on these runners'
+    required: false
+    default: '10'
 outputs:
   use-runner:
-    description: 'The runner to use, either the primary or the fallback runner, based on availability'
+    description: 'The runner to use, either the primary or the fallback runner, based on availability. In queue mode: the primary labels plus the chosen runner name'
+  runner-name:
+    description: 'Queue mode: the name of the chosen runner, empty when the fallback is used'
+  used-fallback:
+    description: "'true' when the fallback runner is used (queue mode or error)"
+  reason:
+    description: 'Queue mode: why this runner was chosen'
 runs:
   using: 'node24'
   main: 'dist/index.js'

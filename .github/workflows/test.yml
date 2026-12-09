@@ -28,6 +28,8 @@ jobs:
         primary-runner: 'self-hosted,linux'
         fallback-runner: 'ubuntu-latest'
         github-token: ${{ secrets.TEST_GITHUB_TOKEN }}
+        # without the secret (forks), exercise the error path instead of failing
+        fallback-on-error: true
     - name: Check output
       run: echo "Runner to use is ${{ steps.test-action.outputs.use-runner }}"        
 
@@ -50,5 +52,7 @@ jobs:
         primary-runner: 'self-hosted,linux'
         fallback-runner: 'linux,x64'
         github-token: ${{ secrets.TEST_GITHUB_TOKEN }}
+        # without the secret (forks), exercise the error path instead of failing
+        fallback-on-error: true
     - name: Check output
       run: echo "Runner to use is ${{ steps.test-action.outputs.use-runner }}"        

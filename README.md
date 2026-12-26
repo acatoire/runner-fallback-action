@@ -5,6 +5,7 @@
 [![How it decides](https://img.shields.io/badge/doc-how_it_decides-blue)](doc/how-it-decides.md)
 [![Token](https://img.shields.io/badge/doc-token-blue)](doc/token.md)
 [![Security](https://img.shields.io/badge/doc-security-orange)](doc/security.md)
+[![Test plan](https://img.shields.io/badge/doc-test_plan-blue)](doc/test-plan.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 A GitHub Action that picks the runner for your next jobs: a self-hosted runner when one is

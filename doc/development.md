@@ -21,6 +21,8 @@ npm run all     # lint + build + test
 Each test that guards a rule says in a comment which defect makes it fail (`red if …`).
 When you add one, put that defect back by hand once and see the test fail.
 
+Queue mode has not run against live runners yet: see the [test plan](test-plan.md).
+
 ## Build
 
 The action runs `dist/index.js`, built by `ncc` from `index.js` and `queue.js`. After a code
